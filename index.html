@@ -866,7 +866,7 @@
                 <div class="insight-card">
                     <div class="insight-number">02</div>
                     <div class="insight-title">Anomalies Point to Fraud & Errors</div>
-                    <p class="insight-desc">Isolation Forest detected 294 anomalous transactions (5% of data). Manual review revealed fraudulent purchases and data entry errors, enabling targeted fraud prevention.</p>
+                    <p class="insight-desc">Isolation Forest detected 294 anomalous customers (5% of customer base). Manual review revealed fraudulent purchases and data entry errors, enabling targeted fraud prevention.</p>
                 </div>
                 <div class="insight-card">
                     <div class="insight-number">03</div>
@@ -947,7 +947,7 @@
             function startCounting() {
                 if (hasAnimated) return;
 
-                metrics.forEach(metric => {
+                metrics.forEach((metric, index) => {
                     const target = parseInt(metric.getAttribute('data-target'));
                     const duration = 2000; // 2 seconds
                     const increment = target / (duration / 16); // 60fps
@@ -966,21 +966,38 @@
                 hasAnimated = true;
             }
 
-            // Check if metrics are in view
+            // Check if metrics are in view, with a small delay to ensure DOM is ready
             const metricsSection = document.querySelector('.metrics');
+            
+            // Use Intersection Observer for when scrolling
             const observer = new IntersectionObserver((entries) => {
                 entries.forEach(entry => {
-                    if (entry.isIntersecting) {
+                    if (entry.isIntersecting && !hasAnimated) {
                         startCounting();
                         observer.unobserve(entry.target);
                     }
                 });
-            }, { threshold: 0.5 });
+            }, { threshold: 0.1 });
 
             observer.observe(metricsSection);
+            
+            // Also trigger animation on page load if metrics section is visible
+            setTimeout(() => {
+                if (!hasAnimated) {
+                    const metricsRect = metricsSection.getBoundingClientRect();
+                    if (metricsRect.top < window.innerHeight) {
+                        startCounting();
+                    }
+                }
+            }, 100);
         }
 
-        animateCounters();
+        // Initialize counter animations when DOM is ready
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', animateCounters);
+        } else {
+            animateCounters();
+        }
 
         // Add scroll-reveal class to elements that need animation
         document.addEventListener('DOMContentLoaded', () => {
